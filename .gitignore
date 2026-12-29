@@ -1,0 +1,97 @@
+# ── IRVORA .gitignore template ──────────────────────────────────────────────
+# Adapt to the ACTUAL project after inspecting the ZIP (framework, Capacitor,
+# Android). Never commit secrets, private player data, or signing material.
+
+# Dependencies & caches
+node_modules/
+.pnp
+.pnp.*
+.yarn/cache/
+.yarn/uninstalls/
+.pnpm-store/
+.bower_components/
+
+# Build output (generated — rebuild, do not commit)
+dist/
+build/
+out/
+target/
+.next/
+.nuxt/
+.output/
+.parcel-cache/
+.vite/
+.svelte-kit/
+coverage/
+*.tsbuildinfo
+
+# Environment & secrets — use .env.example with placeholders instead
+.env
+.env.*
+!.env.example
+*.local
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+*_keystore*
+*.keystore
+*.jks
+
+# Local databases & private player data (never publish runtime player data)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+player-data/
+local-backups/
+*.dump
+*.bak
+
+# Logs & temp
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+tmp/
+temp/
+.cache/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# Capacitor / Android (signing + generated — review before committing any of these)
+local.properties
+key.properties
+platforms/
+android/.gradle/
+android/app/build/
+android/build/
+android/captures/
+android/local.properties
+android/app/google-services.json
+
+# Capacitor generated native assets that are rebuilt
+ios/App/Pods/
+ios/build/
+
+# PWA / service-worker caches
+.sw-*/
+workbox-*.js
+
+# Generated Android installers (build locally, do not commit binaries)
+*.apk
+*.aab
