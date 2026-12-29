@@ -1,0 +1,25 @@
+{
+  "name": "IRVORA – The Challenge Arena",
+  "short_name": "IRVORA",
+  "description": "Think Fast. Play Smart. Reach the Next Level. Puzzle, Memory, Logic & Speed challenges with offline local profiles.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
