@@ -4,9 +4,9 @@
 
 **IRVORA – The Challenge Arena** is a cross-platform interactive gaming platform featuring multiple game categories, intelligent procedurally-generated challenges, difficulty-based progression, independent local player profiles, offline score tracking, achievements, and responsive gameplay for desktop and mobile — with **zero online accounts, zero passwords, and zero external services required to play**.
 
-### ▶️ [Play IRVORA now](https://01a2c05c-9ad1-73ac-a4c5-27598b332842.arena.site/)
+### ▶️ [Play IRVORA now](https://irvoragame.vercel.app/)
 
-**Live Game:** https://01a2c05c-9ad1-73ac-a4c5-27598b332842.arena.site/
+**Live Game:** https://irvoragame.vercel.app/
 
 ---
 
