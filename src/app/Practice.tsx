@@ -81,7 +81,7 @@ export function PracticeScreen() {
   const low = (hud?.remainingMs ?? 99999) < 10000;
 
   return (
-    <div className="theme-puzzle flex h-[100dvh] flex-col">
+    <div className="theme-puzzle flex app-h-screen flex-col">
       <header className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)]/80 px-3 pb-2 pt-[max(8px,env(safe-area-inset-top))] backdrop-blur-xl">
         <button type="button" className="icon-btn" onClick={() => navigate("dashboard")} aria-label="Exit practice"><ArrowLeft size={18} /></button>
         <div className="min-w-0 flex-1">

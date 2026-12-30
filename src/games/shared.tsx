@@ -76,3 +76,6 @@ export const fmtSec = (s: number) => {
   const r = Math.floor(v % 60);
   return `${m}:${String(r).padStart(2, "0")}`;
 };
+
+/** False on very old mobile browsers without PointerEvent support (touch fallback is used instead). */
+export const HAS_POINTER_EVENTS = typeof window !== "undefined" && "PointerEvent" in window;

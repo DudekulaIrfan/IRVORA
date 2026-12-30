@@ -259,7 +259,7 @@ export function Field({
         <input
           id={id} name={name} type={isPw && show ? "text" : type} value={value} placeholder={placeholder} autoComplete={autoComplete}
           maxLength={maxLength} autoFocus={autoFocus} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} aria-invalid={!!error}
-          className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-[var(--muted)]/60"
+          className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-[var(--muted)]/60"
         />
         {isPw && (
           <button type="button" className="text-[var(--muted)] hover:text-[var(--text)]" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide" : "Show"}>
@@ -273,15 +273,27 @@ export function Field({
 }
 
 /* ---------------- Local Storage Engine Badge & helpers ---------------- */
-export function StorageBadge({ engine = "indexeddb" }: { engine?: "indexeddb" | "sqlite" }) {
-  const isSqlite = engine === "sqlite";
+export function StorageBadge({ engine = "indexeddb" }: { engine?: import("../lib/storage/types").StorageEngine }) {
+  const label =
+    engine === "sqlite" ? "SQLite Local"
+    : engine === "localstorage" ? "Device Storage"
+    : engine === "memory" ? "Session Only"
+    : "IndexedDB Local";
+  const title =
+    engine === "sqlite" ? "Stored locally in native SQLite (irvora.db)"
+    : engine === "localstorage" ? "Stored locally on this device (backup storage — IndexedDB unavailable)"
+    : engine === "memory" ? "Browser storage is blocked — progress lasts for this session only"
+    : "Stored locally in browser IndexedDB (IRVORA_LOCAL_DATABASE)";
+  const warn = engine === "memory";
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-300"
-      title={isSqlite ? "Stored locally in native SQLite (irvora.db)" : "Stored locally in browser IndexedDB (IRVORA_LOCAL_DATABASE)"}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+        warn ? "border-amber-500/50 bg-amber-500/10 text-amber-300" : "border-cyan-500/40 bg-cyan-500/10 text-cyan-300"
+      }`}
+      title={title}
     >
-      {isSqlite ? <HardDrive size={12} /> : <Database size={12} />}
-      {isSqlite ? "SQLite Local" : "IndexedDB Local"}
+      {engine === "sqlite" ? <HardDrive size={12} /> : <Database size={12} />}
+      {label}
     </span>
   );
 }

@@ -41,12 +41,15 @@ export type ArenaState =
   | "NEXT_LEVEL_LOADING";
 
 const useTouch = () =>
-  useMemo(
-    () =>
-      typeof window !== "undefined" &&
-      (window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window),
-    [],
-  );
+  useMemo(() => {
+    try {
+      if (typeof window === "undefined") return false;
+      if (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches) return true;
+      return "ontouchstart" in window || (typeof navigator !== "undefined" && (navigator as Navigator & { maxTouchPoints?: number }).maxTouchPoints > 0);
+    } catch {
+      return false;
+    }
+  }, []);
 
 function CategoryGlyph({ category }: { category: string }) {
   if (category === "memory") return <Brain size={20} />;
@@ -518,7 +521,7 @@ export function ChallengePlayScreen({ mode, track, number }: { mode: ModeId; tra
 
   if (arenaState === "LOADING_CHALLENGE" || arenaState === "NEXT_LEVEL_LOADING") {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center">
+      <div className="flex app-min-h-screen items-center justify-center">
         <Spinner size={28} label={arenaState === "NEXT_LEVEL_LOADING" ? "Preparing next level…" : "Generating challenge…"} />
       </div>
     );
@@ -547,7 +550,7 @@ export function ChallengePlayScreen({ mode, track, number }: { mode: ModeId; tra
   if (arenaState === "RESULTS" && (resultSnapshot ?? resultSnapshotRef.current)) {
     const snap = (resultSnapshot ?? resultSnapshotRef.current)!;
     return (
-      <div className={`theme-${snap.category} min-h-[100dvh]`}>
+      <div className={`theme-${snap.category} app-min-h-screen`}>
         <ResultsScreen
           snapshot={snap}
           themeVariant={settings.theme}
@@ -560,7 +563,7 @@ export function ChallengePlayScreen({ mode, track, number }: { mode: ModeId; tra
   }
 
   return (
-    <div className={`theme-${category ?? "puzzle"} flex h-[100dvh] flex-col`}>
+    <div className={`theme-${category ?? "puzzle"} flex app-h-screen flex-col`}>
       <header className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)]/80 px-3 pb-2 pt-[max(8px,env(safe-area-inset-top))] backdrop-blur-xl">
         <button
           type="button"

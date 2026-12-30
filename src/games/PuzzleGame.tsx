@@ -9,7 +9,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Footprints, Lightbulb, Link2
 import GameStage, { type StageApi } from "../components/GameStage";
 import type { Board, LevelResult, PairDef } from "../game/core";
 import type { HudState } from "../game/controller";
-import { Stat, fmtSec, type LocalGameProps } from "./shared";
+import { HAS_POINTER_EVENTS, Stat, fmtSec, type LocalGameProps } from "./shared";
 
 export default function PuzzleGame({ level, config, secret, paused, touchPad, onFinish }: LocalGameProps) {
   const board = useMemo<Board>(() => ({
@@ -123,7 +123,7 @@ export default function PuzzleGame({ level, config, secret, paused, touchPad, on
               { c: "dpad-right", i: <ArrowRight size={20} />, f: () => apiRef.current?.moveCursor(1, 0), l: "Right" },
               { c: "dpad-down", i: <ArrowDown size={20} />, f: () => apiRef.current?.moveCursor(0, 1), l: "Down" },
             ].map((b) => (
-              <button key={b.c} type="button" aria-label={b.l} className={`dpad-btn ${b.c}`} onPointerDown={(e) => { e.preventDefault(); if (!paused) b.f(); }}>
+              <button key={b.c} type="button" aria-label={b.l} className={`dpad-btn ${b.c}`} onPointerDown={(e) => { e.preventDefault(); if (!paused) b.f(); }} onTouchStart={HAS_POINTER_EVENTS ? undefined : (e) => { e.preventDefault(); if (!paused) b.f(); }}>
                 {b.i}
               </button>
             ))}

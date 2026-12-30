@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Crosshair, Gauge, Play, Target, TriangleAlert, X } from "lucide-react";
 import { audio, haptic } from "../game/audio";
-import { Stat, type LocalGameProps } from "./shared";
+import { HAS_POINTER_EVENTS, Stat, type LocalGameProps } from "./shared";
 
 interface Active { type: "T" | "D"; spawnAt: number; id: number }
 type Flash = { kind: "hit" | "bad" | "miss"; until: number };
@@ -182,7 +182,7 @@ export default function SpeedGame({ config, paused, onFinish }: LocalGameProps) 
       </div>
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center p-3">
-        <div className="speed-grid" style={{ gridTemplateColumns: `repeat(${grid}, minmax(0,1fr))`, width: "min(100%, 560px, calc(100dvh - 300px))" }}>
+        <div className="speed-grid" style={{ gridTemplateColumns: `repeat(${grid}, minmax(0,1fr))`, width: "min(100%, 560px, max(220px, calc(var(--app-vh, 1vh) * 100 - 300px)))" }}>
           {Array.from({ length: cells }, (_, i) => {
             const a = s.active.get(i);
             const f = s.flashes.get(i);
@@ -192,6 +192,7 @@ export default function SpeedGame({ config, paused, onFinish }: LocalGameProps) 
                 type="button"
                 className={`speed-pad ${a?.type === "T" ? "is-target" : ""} ${a?.type === "D" ? "is-decoy" : ""} ${f ? `flash-${f.kind}` : ""}`}
                 onPointerDown={(e) => { e.preventDefault(); tap(i); }}
+                onTouchStart={HAS_POINTER_EVENTS ? undefined : (e) => { e.preventDefault(); tap(i); }}
                 aria-label={a?.type === "T" ? "Target — hit it" : a?.type === "D" ? "Decoy — avoid" : "Empty pad"}
               >
                 {a && (

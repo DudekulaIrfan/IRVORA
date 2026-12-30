@@ -10,6 +10,7 @@
 }
 
 :root {
+  --app-vh: 1vh;
   --bg: #050816;
   --bg-2: #0a1029;
   --surface: #0c1330;
@@ -50,9 +51,19 @@ body {
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   overflow-x: hidden;
   overscroll-behavior-y: none;
 }
+/* Viewport-height with fallbacks: old browsers use vh, iOS legacy uses
+   -webkit-fill-available, modern browsers use the JS-synced --app-vh, then dvh. */
+.app-min-h-screen { min-height: 100vh; min-height: -webkit-fill-available; min-height: calc(var(--app-vh, 1vh) * 100); min-height: 100dvh; }
+.app-h-screen { height: 100vh; height: -webkit-fill-available; height: calc(var(--app-vh, 1vh) * 100); height: 100dvh; }
+/* Backdrop blur needs an explicit -webkit- prefix on Safari. */
+.backdrop-blur-xl { -webkit-backdrop-filter: blur(24px); }
+.backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); }
+.backdrop-blur-\[2px\] { -webkit-backdrop-filter: blur(2px); }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 10px; }
@@ -76,6 +87,7 @@ html.light .arena-bg { background: radial-gradient(1000px 600px at 10% -10%, rgb
 .arena-grid { position: absolute; inset: 0;
   background-image: linear-gradient(rgba(120, 150, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 150, 255, 0.06) 1px, transparent 1px);
   background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
   mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
   animation: gridDrift 30s linear infinite; }
 .arena-orb { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: 0.35; animation: orbFloat 18s ease-in-out infinite; }
@@ -158,15 +170,17 @@ html.light .card { box-shadow: 0 8px 26px -14px rgba(30, 50, 120, 0.25); }
 .level-card {
   --cat: #22d3ee; --cat2: #3b82f6;
   position: relative; display: flex; flex-direction: column; padding: 1rem; border-radius: 18px; text-align: left;
+  background: var(--surface);
   background: linear-gradient(160deg, color-mix(in srgb, var(--cat) 14%, transparent), transparent 55%), var(--surface);
+  border: 1px solid var(--border);
   border: 1px solid color-mix(in srgb, var(--cat) 30%, var(--border));
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s;
 }
 .level-card > * { width: 100%; }
-.level-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px -16px color-mix(in srgb, var(--cat) 70%, transparent); border-color: var(--cat); }
+.level-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px -16px rgba(0,0,0,.5); box-shadow: 0 16px 34px -16px color-mix(in srgb, var(--cat) 70%, transparent); border-color: var(--cat); }
 .level-card.is-locked { filter: saturate(0.2); opacity: 0.6; }
 .level-card.is-locked:hover { transform: none; box-shadow: none; }
-.level-card.is-current { border-color: var(--cat); box-shadow: 0 0 0 1px var(--cat), 0 14px 34px -14px color-mix(in srgb, var(--cat) 80%, transparent); }
+.level-card.is-current { border-color: var(--cat); box-shadow: 0 0 0 1px var(--cat); box-shadow: 0 0 0 1px var(--cat), 0 14px 34px -14px color-mix(in srgb, var(--cat) 80%, transparent); }
 .level-icon { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, var(--cat), var(--cat2)); box-shadow: 0 6px 16px -6px var(--cat); }
 .level-card.is-locked .level-icon { background: var(--track-strong); box-shadow: none; }
 
@@ -263,7 +277,9 @@ html.light .card { box-shadow: 0 8px 26px -14px rgba(30, 50, 120, 0.25); }
   --mc: #3b82f6; --mc2: #8b5cf6;
   position: relative; display: flex; flex-direction: column; gap: 12px; padding: 22px;
   border-radius: 22px; text-align: left; overflow: hidden; cursor: pointer;
+  background: var(--surface);
   background: linear-gradient(160deg, color-mix(in srgb, var(--mc) 17%, transparent), transparent 62%), var(--surface);
+  border: 1px solid var(--border);
   border: 1px solid color-mix(in srgb, var(--mc) 40%, var(--border));
   box-shadow: 0 12px 34px -18px rgba(0,0,0,.7);
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;

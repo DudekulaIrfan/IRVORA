@@ -292,8 +292,10 @@ export interface BackupBundle {
   metadata: DatabaseMetadata[];
 }
 
+export type StorageEngine = "indexeddb" | "sqlite" | "localstorage" | "memory";
+
 export interface StorageHealth {
-  engine: "indexeddb" | "sqlite";
+  engine: StorageEngine;
   databaseName: string;
   persistent: boolean | null;
   quotaBytes: number | null;
@@ -328,7 +330,7 @@ export interface CommitAttemptInput {
 
 /** Common interface implemented identically by IndexedDB (browser) and Native SQLite (Android APK). */
 export interface IrvoraStorageDriver {
-  readonly engine: "indexeddb" | "sqlite";
+  readonly engine: StorageEngine;
   readonly databaseName: string;
   init(): Promise<StorageHealth>;
 

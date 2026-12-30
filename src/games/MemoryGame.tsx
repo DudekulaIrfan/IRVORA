@@ -183,7 +183,7 @@ export default function MemoryGame({ level, config, secret, paused, onFinish }: 
       <div className="flex min-h-0 flex-1 items-center justify-center p-3">
         <div
           className="grid gap-2 sm:gap-3"
-          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, width: `min(100%, 760px, calc((100dvh - 290px) * ${ratio}))` }}
+          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, width: `min(100%, 760px, max(220px, calc((var(--app-vh, 1vh) * 100 - 290px) * ${ratio})))` }}
           role="grid"
           aria-label="Memory cards"
         >

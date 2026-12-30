@@ -12,6 +12,7 @@ import type { Category } from "../generators";
 import { ACHIEVEMENTS } from "../levels";
 import { computeScore } from "../scoring";
 import { IndexedDbDriver } from "./idbDriver";
+import { LocalFallbackDriver } from "./localFallbackDriver";
 import { NativeSqliteDriver } from "./sqliteDriver";
 import {
   DB_VERSION,
@@ -125,17 +126,25 @@ export interface PlayerWorkspace {
 }
 
 export class IrvoraStorageService {
-  readonly driver: IrvoraStorageDriver;
+  driver: IrvoraStorageDriver;
   private initialized = false;
   private writeChain: Promise<unknown> = Promise.resolve();
 
   constructor(driver?: IrvoraStorageDriver) {
     if (driver) {
       this.driver = driver;
-    } else if (typeof window !== "undefined" && Capacitor.isNativePlatform()) {
-      this.driver = new NativeSqliteDriver();
+    } else if (typeof window !== "undefined") {
+      try {
+        if (Capacitor.isNativePlatform()) {
+          this.driver = new NativeSqliteDriver();
+        } else {
+          this.driver = new IndexedDbDriver();
+        }
+      } catch {
+        this.driver = new IndexedDbDriver();
+      }
     } else {
-      this.driver = new IndexedDbDriver();
+      this.driver = new LocalFallbackDriver();
     }
   }
 
@@ -151,12 +160,36 @@ export class IrvoraStorageService {
   }
 
   async init(): Promise<StorageHealth> {
-    const health = await this.driver.init();
-    if (!this.initialized) {
-      await this.runSafeMigrations();
-      this.initialized = true;
+    // Primary engine first; on ANY failure fall back so the app always opens.
+    try {
+      const health = await this.driver.init();
+      if (!this.initialized) {
+        await this.runSafeMigrations();
+        this.initialized = true;
+      }
+      return health;
+    } catch (primaryErr) {
+      if (this.driver.engine === "localstorage" || this.driver.engine === "memory") {
+        throw primaryErr;
+      }
+      try {
+        this.driver = new LocalFallbackDriver();
+        const health = await this.driver.init();
+        if (!this.initialized) {
+          await this.runSafeMigrations();
+          this.initialized = true;
+        }
+        return {
+          ...health,
+          warning:
+            health.engine === "memory"
+              ? "Browser storage is blocked (private mode?). Progress will last for this session only."
+              : "IndexedDB is unavailable in this browser — using on-device backup storage instead.",
+        };
+      } catch {
+        throw primaryErr;
+      }
     }
-    return health;
   }
 
   private async runSafeMigrations(): Promise<void> {

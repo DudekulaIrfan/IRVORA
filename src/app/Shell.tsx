@@ -24,9 +24,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const variant = settings.theme === "light" ? "light" : "dark";
 
   return (
-    <div className="flex min-h-[100dvh]">
+    <div className="flex app-min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-[100dvh] w-64 flex-none flex-col border-r border-[var(--border)] bg-[var(--surface)]/75 p-4 backdrop-blur-xl lg:flex">
+      <aside className="sticky top-0 hidden app-h-screen w-64 flex-none flex-col border-r border-[var(--border)] bg-[var(--surface)]/75 p-4 backdrop-blur-xl lg:flex">
         <button type="button" onClick={() => navigate("dashboard")} className="px-2 py-2 text-left">
           <IrvoraLogo size={38} variant={variant} />
         </button>

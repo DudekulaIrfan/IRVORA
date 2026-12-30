@@ -86,9 +86,12 @@ export default function GameStage({ board, apiRef, onHud, onWin, onTimeout }: Pr
     };
     resize();
 
-    const ro = new ResizeObserver(resize);
-    ro.observe(wrap);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    if (ro) ro.observe(wrap);
+    else window.addEventListener("resize", resize);
     window.addEventListener("orientationchange", resize);
+    const vv = window.visualViewport;
+    if (vv && typeof vv.addEventListener === "function") vv.addEventListener("resize", resize);
 
     const toLocal = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
@@ -117,10 +120,47 @@ export default function GameStage({ board, apiRef, onHud, onWin, onTimeout }: Pr
     };
     const onCancel = (e: PointerEvent) => ctrl.pointerUp(e.pointerId);
 
-    canvas.addEventListener("pointerdown", onDown);
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerup", onUp);
-    canvas.addEventListener("pointercancel", onCancel);
+    const hasPointerEvents = "PointerEvent" in window;
+    if (hasPointerEvents) {
+      canvas.addEventListener("pointerdown", onDown);
+      canvas.addEventListener("pointermove", onMove);
+      canvas.addEventListener("pointerup", onUp);
+      canvas.addEventListener("pointercancel", onCancel);
+    } else {
+      // Fallback for very old mobile browsers without PointerEvent support.
+      const tLocal = (t: Touch) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: t.clientX - r.left, y: t.clientY - r.top };
+      };
+      const tDown = (e: TouchEvent) => {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        if (!t) return;
+        const { x, y } = tLocal(t);
+        ctrl.pointerDown(cellAt(layout, board.cols, board.rows, x, y, false), x, y, 1);
+      };
+      const tMove = (e: TouchEvent) => {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        if (!t) return;
+        const { x, y } = tLocal(t);
+        ctrl.pointerMove(cellAt(layout, board.cols, board.rows, x, y, true), x, y, 1);
+      };
+      const tUp = (e: TouchEvent) => {
+        e.preventDefault();
+        ctrl.pointerUp(1);
+      };
+      canvas.addEventListener("touchstart", tDown, { passive: false });
+      canvas.addEventListener("touchmove", tMove, { passive: false });
+      canvas.addEventListener("touchend", tUp, { passive: false });
+      canvas.addEventListener("touchcancel", tUp, { passive: false });
+      (canvas as unknown as { __irvoraTouchCleanup?: () => void }).__irvoraTouchCleanup = () => {
+        canvas.removeEventListener("touchstart", tDown);
+        canvas.removeEventListener("touchmove", tMove);
+        canvas.removeEventListener("touchend", tUp);
+        canvas.removeEventListener("touchcancel", tUp);
+      };
+    }
 
     let raf = 0;
     let last = performance.now();
@@ -136,8 +176,10 @@ export default function GameStage({ board, apiRef, onHud, onWin, onTimeout }: Pr
 
     return () => {
       cancelAnimationFrame(raf);
-      ro.disconnect();
+      if (ro) ro.disconnect();
+      else window.removeEventListener("resize", resize);
       window.removeEventListener("orientationchange", resize);
+      if (vv && typeof vv.removeEventListener === "function") vv.removeEventListener("resize", resize);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);

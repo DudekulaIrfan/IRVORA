@@ -11,9 +11,19 @@ import { useStore } from "./store";
 import { storageService, validatePlayerName } from "../lib/storage/service";
 import { Avatar, Field, IrvoraLogo, IrvoraLogoMark, Spinner, StorageBadge, fmtDateTime } from "./ui";
 
+function isCoarsePointerDevice(): boolean {
+  try {
+    if (typeof window === "undefined") return false;
+    if (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches) return true;
+    return "ontouchstart" in window;
+  } catch {
+    return false;
+  }
+}
+
 export function Splash({ label = "Initializing local arena…" }: { label?: string }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-6">
+    <div className="flex app-min-h-screen flex-col items-center justify-center gap-6">
       <motion.div
         initial={{ scale: 0.6, opacity: 0, rotate: -18 }}
         animate={{ scale: 1, opacity: 1, rotate: 0 }}
@@ -36,7 +46,7 @@ export function Splash({ label = "Initializing local arena…" }: { label?: stri
 
 export function DatabaseRecoveryScreen({ error, onRetry }: { error: string; onRetry: () => void }) {
   return (
-    <div className="mx-auto flex min-h-[100dvh] max-w-xl flex-col justify-center gap-4 px-5 py-10">
+    <div className="mx-auto flex app-min-h-screen max-w-xl flex-col justify-center gap-4 px-5 py-10">
       <IrvoraLogo size={46} />
       <div className="card space-y-4 border-rose-500/40 p-6">
         <div className="flex items-center gap-3 text-rose-400">
@@ -118,7 +128,7 @@ export function LoginScreen() {
   ];
 
   return (
-    <div className="mx-auto grid min-h-[100dvh] w-full max-w-6xl items-center gap-8 px-4 py-8 lg:grid-cols-[1.08fr_1fr] lg:gap-14">
+    <div className="mx-auto grid app-min-h-screen w-full max-w-6xl items-center gap-8 px-4 py-8 lg:grid-cols-[1.08fr_1fr] lg:gap-14">
       {/* Hero branding */}
       <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="text-center lg:text-left">
         <div className="flex justify-center lg:justify-start">
@@ -176,7 +186,7 @@ export function LoginScreen() {
             placeholder="e.g. IRFAN or SALMA"
             autoComplete="nickname"
             maxLength={24}
-            autoFocus
+            autoFocus={!isCoarsePointerDevice()}
             icon={<User size={17} />}
             error={err}
             hint="Case-insensitive matching · Each name has completely separate scores & levels"
